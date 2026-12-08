@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>grejaldojasperchris-dev / Pastebon.com — Auto Clicker &amp; Swipe Clicker</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: #0d1117;
+    color: #e6edf3;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  }
+  .gh-topbar {
+    background: #161b22;
+    border-bottom: 1px solid #30363d;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .gh-repo {
+    font-size: 13px;
+    font-weight: 600;
+    color: #58a6ff;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .gh-repo span.sep { color: #8b949e; }
+  .gh-repo span.fname { color: #e6edf3; }
+  .gh-container {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .gh-card {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .gh-card-head {
+    background: #1c2128;
+    border-bottom: 1px solid #30363d;
+    padding: 8px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .gh-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 10px 12px;
+    background: #0d1117;
+    border-bottom: 1px solid #30363d;
+  }
+  .gh-url-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #161b22;
+    border-bottom: 1px solid #30363d;
+  }
+  #pastebonUrlInput {
+    flex: 1;
+    min-width: 220px;
+    background: #0d1117;
+    color: #e6edf3;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    outline: none;
+  }
+  #scriptEditor {
+    width: 100%;
+    height: 46vh;
+    min-height: 240px;
+    background: #0d1117;
+    color: #e6edf3;
+    border: none;
+    padding: 12px 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+  }
+  #loadstringBox {
+    width: 100%;
+    height: 92px;
+    background: #0d1117;
+    color: #7ee787;
+    border: none;
+    padding: 10px 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    resize: vertical;
+    outline: none;
+  }
+  .btn {
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #e6edf3;
+    background: #21262d;
+    cursor: pointer;
+  }
+  .btn:hover { background: #30363d; }
+  .btn-primary { background: #238636; border-color: #2ea043; color: #fff; }
+  .btn-blue { background: #1f6feb; border-color: #388bfd; color: #fff; }
+  .btn-active { background: #da3633; border-color: #f85149; color: #fff; }
+  .gh-status {
+    padding: 8px 12px;
+    font-size: 12px;
+    color: #8b949e;
+    background: #161b22;
+    border-top: 1px solid #30363d;
+  }
+
+  /* Draggable Floating Window (Fixed Fallback) */
+  #floatingClickerWin {
+    position: fixed;
+    top: 90px;
+    left: 16px;
+    width: 276px;
+    z-index: 9999;
+    background: #161b22;
+    border: 1px solid #58a6ff;
+    border-radius: 10px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
+    overflow: hidden;
+    display: none;
+  }
+  #floatingClickerWin.open { display: block; }
+  .float-bar {
+    background: #1c2128;
+    border-bottom: 1px solid #30363d;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: #58a6ff;
+    cursor: grab;
+    touch-action: none;
+  }
+  .float-body {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .float-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .float-row label { color: #8b949e; font-size: 11px; }
+  .float-row input, .float-row select {
+    width: 118px;
+    background: #0d1117;
+    color: #e6edf3;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+  .float-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .float-counter {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    color: #7ee787;
+    display: flex;
+    justify-content: space-between;
+  }
+  #swipeMarker {
+    position: fixed;
+    width: 22px;
+    height: 22px;
+    margin: -11px 0 0 -11px;
+    border-radius: 50%;
+    background: rgba(88, 166, 255, 0.35);
+    border: 2px solid #58a6ff;
+    pointer-events: none;
+    z-index: 9998;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<header class="gh-topbar">
+  <div class="gh-repo">
+    <span>grejaldojasperchris-dev</span>
+    <span class="sep">/</span>
+    <span>Pastebon.com</span>
+    <span class="sep">/</span>
+    <span class="fname">script.lua</span>
+  </div>
+  <button id="toggleFloatingBtn" class="btn btn-primary" onclick="toggleFloatingClickerWindow()">🖱️ Auto Clicker: OFF</button>
+</header>
+
+<main class="gh-container">
+  <section class="gh-card">
+    <div class="gh-card-head">
+      <div><strong>pastebon.com Script &amp; Loadstring</strong></div>
+      <div id="charCount" style="font-size:11px;color:#8b949e;">0 chars</div>
+    </div>
+
+    <div class="gh-url-row">
+      <input id="pastebonUrlInput" type="text" placeholder="Enter pastebon.com URL (e.g. https://pastebon.com/raw/ID)..." />
+      <button class="btn btn-blue" onclick="makePastebonLoadstring()">⚡ Make Loadstring</button>
+    </div>
+
+    <div class="gh-controls">
+      <button class="btn btn-blue" onclick="instantPasteScript()">📋 Instant Paste</button>
+      <button class="btn" onclick="copyText(scriptEditor.value, 'Script')">Copy Script</button>
+      <button class="btn" onclick="copyText(loadstringBox.value, 'Loadstring')">Copy Loadstring</button>
+      <button class="btn" onclick="clearScript()">Clear</button>
+    </div>
+
+    <textarea id="scriptEditor" spellcheck="false" placeholder="-- Paste your script here or click Auto Clicker in the top bar..."></textarea>
+    <div class="gh-status" id="statusText">Ready. Click Auto Clicker to open or close the floating window.</div>
+  </section>
+
+  <section class="gh-card">
+    <div class="gh-card-head"><strong>Generated Loadstring</strong></div>
+    <textarea id="loadstringBox" spellcheck="false" placeholder='loadstring(game:HttpGet("https://pastebon.com/raw/YOUR_ID"))()'></textarea>
+  </section>
+</main>
+
+<!-- Floating Auto Clicker & Swipe Clicker Window -->
+<div id="floatingClickerWin">
+  <div id="floatDragHandle" class="float-bar">
+    <span>⚡ Auto &amp; Swipe Clicker</span>
+    <span style="font-size:10px;color:#8b949e;">DRAG</span>
+  </div>
+  <div class="float-body">
+    <div class="float-row">
+      <label for="modeSelect">Mode</label>
+      <select id="modeSelect">
+        <option value="auto">Auto Clicker</option>
+        <option value="swipe">Swipe Clicker</option>
+      </select>
+    </div>
+    <div class="float-row">
+      <label for="delayMsInput">Click / Swipe Delay (ms)</label>
+      <input id="delayMsInput" type="number" min="10" max="60000" step="10" value="150" />
+    </div>
+    <div class="float-row">
+      <label for="swipeDistInput">Swipe Distance (px)</label>
+      <input id="swipeDistInput" type="number" min="20" max="600" step="10" value="140" />
+    </div>
+    <div class="float-row">
+      <label for="swipeDirSelect">Swipe Direction</label>
+      <select id="swipeDirSelect">
+        <option value="right">Swipe Right →</option>
+        <option value="left">Swipe Left ←</option>
+        <option value="up">Swipe Up ↑</option>
+        <option value="down">Swipe Down ↓</option>
+      </select>
+    </div>
+    <div class="float-counter">
+      <span id="runStateLabel">IDLE</span>
+      <span id="actionCountLabel">Actions: 0</span>
+    </div>
+    <div class="float-actions">
+      <button id="startStopClickerBtn" class="btn btn-primary" onclick="toggleRunningClicker()">▶ Start</button>
+      <button class="btn" onclick="resetClickerCount()">Reset</button>
+    </div>
+  </div>
+</div>
+
+<div id="swipeMarker"></div>
+
+<script>
+const scriptEditor = document.getElementById("scriptEditor");
+const loadstringBox = document.getElementById("loadstringBox");
+const pastebonUrlInput = document.getElementById("pastebonUrlInput");
+const statusText = document.getElementById("statusText");
+const charCount = document.getElementById("charCount");
+
+const floatingWin = document.getElementById("floatingClickerWin");
+const floatDragHandle = document.getElementById("floatDragHandle");
+const toggleFloatingBtn = document.getElementById("toggleFloatingBtn");
+const startStopClickerBtn = document.getElementById("startStopClickerBtn");
+const modeSelect = document.getElementById("modeSelect");
+const delayMsInput = document.getElementById("delayMsInput");
+const swipeDistInput = document.getElementById("swipeDistInput");
+const swipeDirSelect = document.getElementById("swipeDirSelect");
+const runStateLabel = document.getElementById("runStateLabel");
+const actionCountLabel = document.getElementById("actionCountLabel");
+const swipeMarker = document.getElementById("swipeMarker");
+
+let isFloatingOpen = false;
+let isClickerRunning = false;
+let clickerTimer = null;
+let actionCounter = 0;
+let pipWindowRef = null;
+
+function setStatus(msg) {
+  statusText.textContent = msg;
+}
+
+function updateCharCount() {
+  charCount.textContent = `${(scriptEditor.value || "").length.toLocaleString()} chars`;
+}
+scriptEditor.addEventListener("input", updateCharCount);
+
+async function instantPasteScript() {
+  try {
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      const txt = await navigator.clipboard.readText();
+      if (txt) {
+        scriptEditor.value = txt;
+        updateCharCount();
+        setStatus(`Pasted ${txt.length.toLocaleString()} characters.`);
+        return;
+      }
+    }
+  } catch (_) {}
+  scriptEditor.focus();
+  setStatus("Tap & hold inside the script box to paste.");
+}
+
+function normalizePastebonRawUrl(raw) {
+  const u = String(raw || "").trim();
+  if (!u) return "";
+  const match = u.match(/^https?:\/\/(?:www\.)?pastebon\.com\/(?!raw\/|dl\/|api\/)([A-Za-z0-9_-]+)\/?$/i);
+  if (match) return `https://pastebon.com/raw/${match[1]}`;
+  return u;
+}
+
+function makePastebonLoadstring() {
+  const rawUrl = normalizePastebonRawUrl(pastebonUrlInput.value);
+  if (rawUrl) {
+    const loader = `loadstring(game:HttpGet("${rawUrl.replace(/"/g, '\\"')}"))()`;
+    loadstringBox.value = loader;
+    copyText(loader, "pastebon.com Loadstring");
+    return;
+  }
+  const code = scriptEditor.value || "";
+  if (!code.trim()) {
+    setStatus("Enter a pastebon.com URL or paste a script first.");
+    return;
+  }
+  let eq = "";
+  while (code.includes(`]${eq}]`)) eq += "=";
+  const loader = `local src = [${eq}[\n${code}\n]${eq}]\nlocal fn = (loadstring or load)(src)\nif fn then task.spawn(fn) end`;
+  loadstringBox.value = loader;
+  copyText(loader, "Inline Loadstring");
+}
+
+function copyText(val, label) {
+  if (!val) {
+    setStatus(`Nothing to copy for ${label}.`);
+    return;
+  }
+  navigator.clipboard?.writeText(val).catch(() => {});
+  setStatus(`${label} copied to clipboard.`);
+}
+
+function clearScript() {
+  scriptEditor.value = "";
+  loadstringBox.value = "";
+  updateCharCount();
+  setStatus("Cleared editor.");
+}
+
+function performSingleClickerTick() {
+  actionCounter += 1;
+  actionCountLabel.textContent = `Actions: ${actionCounter}`;
+
+  const mode = modeSelect.value;
+  const dist = Math.max(20, Math.min(600, Number(swipeDistInput.value) || 140));
+  const dir = swipeDirSelect.value;
+
+  const rect = floatingWin.getBoundingClientRect();
+  const baseX = Math.max(40, Math.min(window.innerWidth - 60, rect.left + rect.width / 2));
+  const baseY = Math.max(80, Math.min(window.innerHeight - 60, rect.bottom + 36));
+
+  swipeMarker.style.display = "block";
+  swipeMarker.style.left = `${baseX}px`;
+  swipeMarker.style.top = `${baseY}px`;
+
+  if (mode === "swipe") {
+    let dx = 0, dy = 0;
+    if (dir === "right") dx = dist;
+    if (dir === "left") dx = -dist;
+    if (dir === "up") dy = -dist;
+    if (dir === "down") dy = dist;
+
+    const target = document.elementFromPoint(baseX, baseY);
+    if (target) {
+      try {
+        target.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, clientX: baseX, clientY: baseY }));
+        target.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: baseX + dx, clientY: baseY + dy }));
+        target.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, clientX: baseX + dx, clientY: baseY + dy }));
+      } catch (_) {}
+    }
+    setTimeout(() => {
+      swipeMarker.style.left = `${Math.max(16, Math.min(window.innerWidth - 16, baseX + dx))}px`;
+      swipeMarker.style.top = `${Math.max(16, Math.min(window.innerHeight - 16, baseY + dy))}px`;
+    }, 60);
+  } else {
+    const target = document.elementFromPoint(baseX, baseY);
+    if (target && target !== floatingWin && !floatingWin.contains(target)) {
+      try { target.click(); } catch (_) {}
+    }
+  }
+}
+
+function scheduleNextTick() {
+  if (!isClickerRunning) return;
+  const delay = Math.max(10, Number(delayMsInput.value) || 150);
+  clickerTimer = setTimeout(() => {
+    performSingleClickerTick();
+    scheduleNextTick();
+  }, delay);
+}
+
+function toggleRunningClicker() {
+  isClickerRunning = !isClickerRunning;
+  if (isClickerRunning) {
+    startStopClickerBtn.textContent = "■ Stop";
+    startStopClickerBtn.classList.add("btn-active");
+    runStateLabel.textContent = modeSelect.value === "swipe" ? "SWIPING" : "CLICKING";
+    performSingleClickerTick();
+    scheduleNextTick();
+  } else {
+    clearTimeout(clickerTimer);
+    clickerTimer = null;
+    startStopClickerBtn.textContent = "▶ Start";
+    startStopClickerBtn.classList.remove("btn-active");
+    runStateLabel.textContent = "IDLE";
+    swipeMarker.style.display = "none";
+  }
+}
+
+function resetClickerCount() {
+  actionCounter = 0;
+  actionCountLabel.textContent = "Actions: 0";
+}
+
+async function openAlwaysOnTopPipIfSupported() {
+  if ("documentPictureInPicture" in window && !pipWindowRef) {
+    try {
+      const pip = await window.documentPictureInPicture.requestWindow({
+        width: 300,
+        height: 290
+      });
+      pipWindowRef = pip;
+      pip.document.body.style.cssText = "margin:0;padding:8px;background:#0d1117;color:#e6edf3;font-family:sans-serif;";
+      floatingWin.classList.add("open");
+      floatingWin.style.position = "static";
+      floatingWin.style.width = "100%";
+      pip.document.body.appendChild(floatingWin);
+      pip.addEventListener("pagehide", () => {
+        pipWindowRef = null;
+        if (isFloatingOpen) {
+          floatingWin.style.position = "fixed";
+          floatingWin.style.width = "276px";
+          document.body.appendChild(floatingWin);
+        }
+      });
+    } catch (_) {}
+  }
+}
+
+function closeFloatingClickerWindow() {
+  isFloatingOpen = false;
+  isClickerRunning = false;
+  clearTimeout(clickerTimer);
+  clickerTimer = null;
+  startStopClickerBtn.textContent = "▶ Start";
+  startStopClickerBtn.classList.remove("btn-active");
+  runStateLabel.textContent = "IDLE";
+  swipeMarker.style.display = "none";
+
+  floatingWin.classList.remove("open");
+  floatingWin.style.position = "fixed";
+  floatingWin.style.width = "276px";
+  if (floatingWin.parentElement !== document.body) {
+    document.body.appendChild(floatingWin);
+  }
+  if (pipWindowRef) {
+    try { pipWindowRef.close(); } catch (_) {}
+    pipWindowRef = null;
+  }
+
+  toggleFloatingBtn.textContent = "🖱️ Auto Clicker: OFF";
+  toggleFloatingBtn.classList.remove("btn-active");
+  toggleFloatingBtn.classList.add("btn-primary");
+  setStatus("Floating Auto Clicker window closed.");
+}
+
+async function toggleFloatingClickerWindow() {
+  if (isFloatingOpen) {
+    closeFloatingClickerWindow();
+    return;
+  }
+  isFloatingOpen = true;
+  floatingWin.classList.add("open");
+  toggleFloatingBtn.textContent = "🖱️ Auto Clicker: ON";
+  toggleFloatingBtn.classList.remove("btn-primary");
+  toggleFloatingBtn.classList.add("btn-active");
+  setStatus("Floating Auto Clicker window opened. Click Auto Clicker again to remove it.");
+  await openAlwaysOnTopPipIfSupported();
+}
+
+// Dragging for the floating window
+let draggingFloat = false, dragStartX = 0, dragStartY = 0, winStartX = 16, winStartY = 90;
+
+floatDragHandle.addEventListener("pointerdown", (e) => {
+  if (pipWindowRef) return;
+  draggingFloat = true;
+  const r = floatingWin.getBoundingClientRect();
+  winStartX = r.left;
+  winStartY = r.top;
+  dragStartX = e.clientX;
+  dragStartY = e.clientY;
+  floatDragHandle.setPointerCapture?.(e.pointerId);
+});
+
+floatDragHandle.addEventListener("pointermove", (e) => {
+  if (!draggingFloat) return;
+  const nx = Math.max(8, Math.min(window.innerWidth - floatingWin.offsetWidth - 8, winStartX + (e.clientX - dragStartX)));
+  const ny = Math.max(8, Math.min(window.innerHeight - floatingWin.offsetHeight - 8, winStartY + (e.clientY - dragStartY)));
+  floatingWin.style.left = `${nx}px`;
+  floatingWin.style.top = `${ny}px`;
+});
+
+const stopFloatDrag = (e) => {
+  if (!draggingFloat) return;
+  draggingFloat = false;
+  try { floatDragHandle.releasePointerCapture?.(e.pointerId); } catch (_) {}
+};
+floatDragHandle.addEventListener("pointerup", stopFloatDrag);
+floatDragHandle.addEventListener("pointercancel", stopFloatDrag);
+
+updateCharCount();
+</script>
+</body>
+</html>
